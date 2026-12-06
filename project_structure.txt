@@ -5,10 +5,14 @@ LHCb_Project/
      └── Jpsi_inv_mass
 	  └── jpsi_mass.png
 	  └── Jpsi_mass_with_residuals.svg
+     └── correlations
+	  └── J_psi_branch_correlations.svg
+	  └── B_branch_correlations.svg
 ├── modules/
      └── __init__.py
 ├── notebooks/
      └── 01_data_access.py
+     └── 01a_branch_correlations.py
 ├── report/
 ├── .gitignore
 ├── config.py

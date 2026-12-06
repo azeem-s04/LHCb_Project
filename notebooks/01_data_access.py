@@ -47,7 +47,7 @@ DecayTree = root_file["Btree/DecayTree"]
 print(DecayTree)
 print("\nNumber of entries:", DecayTree.num_entries)
 
-#%% Insect branches (columns, keys) of the TTree
+#%% Inspect branches (columns, keys) of the TTree
 
 DecayBranches = DecayTree.keys()
 
