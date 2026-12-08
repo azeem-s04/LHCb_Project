@@ -24,9 +24,9 @@ Upon opening the ROOT file, the invariant mass of the dimuon final state was fou
 
 
 
-The aside notebooks/01a\_branch\_correlations.py is a side-step to measuring Pearson correlation coefficients between some of the branches in the ROOT file.
+The aside notebook/01a\_branch\_correlations.py is a side-step to measuring Pearson correlation coefficients between some of the branches in the ROOT file.
 
 
 
-Analysis for the Jpsi mass distribution was mainly performed in Origin. However, Python methods (e.g. Gaussian fits) are introduced in notebook/02\_Jpsi\_m.py.
+Analysis for the Jpsi mass distribution was mainly performed in OriginPro. However, Python methods (e.g. Gaussian fits) are introduced in notebook/02\_Jpsi\_m.py.
 
