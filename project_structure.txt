@@ -14,6 +14,7 @@ LHCb_Project/
 ├── notebooks/
      └── 01_data_access.py
      └── 01a_branch_correlations.py
+     └── 02_Jpsi_fit.py
 ├── report/
 ├── .gitignore
 ├── config.py
