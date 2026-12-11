@@ -141,6 +141,46 @@ plt.show()
 #print("Fitted mean: " + str(coeff[1]))
 #print("Fitted std: " + str(coeff[2])
 
+#%% Sideband exponential fits
+
+# Define lower sideband mask:
+mask_lowerSB = (bin_centres > 2997) & (bin_centres < 3050)
+mask_lowerSB_valid = mask_lowerSB & (counts > 0)
+
+fit_init_lowerSB = [1000, 0.02, 0]
+x0_lowerSB = np.mean(bin_centres[mask_lowerSB]) # estimate shift x0
+
+def exponential_lowerSB(x, y0, A, R0): # wrapper function to pass x0
+    return statistics.exponential(x, x0_lowerSB, y0, A, R0)
+
+coeff_lowerSB, var_matrix_lowerSB = curve_fit(exponential_lowerSB,
+                                    xdata=bin_centres[mask_lowerSB_valid],
+                                    ydata=counts[mask_lowerSB_valid],
+                                    p0=fit_init_lowerSB,
+                                    sigma = np.sqrt(counts[mask_lowerSB_valid]),
+                                    absolute_sigma=True)
+
+lower_fit = statistics.exponential(bin_centres, x0_lowerSB, *coeff_lowerSB)
+
+# Define upper sideband mask:
+mask_upperSB = (bin_centres > 3140) & (bin_centres < 3196)
+mask_upperSB_valid = mask_upperSB & (counts > 0)
+
+fit_init_upperSB = [260, 1000, -0.09]
+x0_upperSB = np.mean(bin_centres[mask_upperSB]) # estimate shift x0
+
+def exponential_upperSB(x, y0, A, R0):
+    return statistics.exponential(x, x0_upperSB, y0, A, R0)
+
+coeff_upperSB, var_matrix_upperSB = curve_fit(exponential_upperSB,
+                                    xdata=bin_centres[mask_upperSB_valid],
+                                    ydata=counts[mask_upperSB_valid],
+                                    p0=fit_init_upperSB,
+                                    sigma = np.sqrt(counts[mask_upperSB_valid]),
+                                    absolute_sigma=True)
+
+upper_fit = statistics.exponential(bin_centres, x0_upperSB, *coeff_upperSB)
+
 #%% Composite plot also adding pulls
 plt.rcParams.update({'font.size': 17})
 
@@ -150,22 +190,24 @@ fig, (ax1, ax2) = plt.subplots(
     gridspec_kw={'height_ratios':[0.7, 0.3]}
     )
 
-# Shaded regions in background layer to data and fits
-ax1.axvspan(3070, 3122, color="gray", alpha=0.15)
-ax2.axvspan(3070, 3122, color="gray", alpha=0.15)
-
-ax2.axhline(0, color='gray', ls='--')
-ax2.axhspan(-3, 3, color="darkgray", alpha=0.15)
-
+# ax1 plotting
 # Main histogram and Gaussian fits
 ax1.errorbar(x=bin_centres, y=counts,
              yerr=np.sqrt(counts), xerr=1.25/2,
-             fmt="o", markersize=2, capsize=2, color="black", label="data")
+             fmt="o", markersize=2, capsize=2, color="black", label="data",
+             zorder=4)
 
-ax1.plot(bin_centres, hist_fit, color="red", label="full fit") # full range
+ax1.plot(bin_centres, hist_fit, color="red", label="full Gauss", zorder=3) # full range
 
 ax1.plot(bin_centres, signal_fit_extrapolate, color="green",
-         label="signal") # signal peak extrapolated over full range
+         label="signal Gauss", zorder=3) # signal peak extrapolated over full range
+
+# Sideband exponential fits
+ax1.plot(bin_centres[mask_lowerSB], lower_fit[mask_lowerSB], color="darkorange",
+         label="SB exponential", zorder=5)
+
+ax1.plot(bin_centres[mask_upperSB], upper_fit[mask_upperSB], color="darkorange",
+         zorder=5)
 
 # Pull plot
 y_fit_at_bins_red = statistics.gauss(bin_centres, *coeff)
@@ -176,25 +218,44 @@ y_fit_at_bins_green = statistics.gauss(bin_centres, *coeff_signal)
 pulls_green = ((counts[mask_signal_valid] - y_fit_at_bins_green[mask_signal_valid])
                / np.sqrt(counts[mask_signal_valid]))
 
-#ax1 formatting
+y_fit_at_lowerSB = statistics.exponential(bin_centres, x0_lowerSB, *coeff_lowerSB)
+pulls_lowerSB = ((counts[mask_lowerSB_valid] - y_fit_at_lowerSB[mask_lowerSB_valid])
+               / np.sqrt(counts[mask_lowerSB_valid]))
+
+y_fit_at_upperSB = statistics.exponential(bin_centres, x0_upperSB, *coeff_upperSB)
+pulls_upperSB = ((counts[mask_upperSB_valid] - y_fit_at_upperSB[mask_upperSB_valid])
+               / np.sqrt(counts[mask_upperSB_valid]))
+
+# ax2 plotting
+ax2.scatter(bin_centres[mask_valid], pulls_red, s=2, color='red', zorder=5)
+ax2.scatter(bin_centres[mask_signal_valid], pulls_green, s=2, color='green',
+            zorder=5)
+ax2.scatter(bin_centres[mask_lowerSB_valid], pulls_lowerSB, s=2, color='darkorange',
+            zorder=5)
+ax2.scatter(bin_centres[mask_upperSB_valid], pulls_upperSB, s=2, color='darkorange',
+            zorder=5)
+
+# ax1 formatting
 ax1.set_ylabel(r"Candidates per bin ($\times 10^3$)")
 ax1.set_ylim(-1000, 45000)
-ax1.legend()
+
+handles, labels = ax1.get_legend_handles_labels()
+order = ['data', 'full Gauss', 'signal Gauss', 'SB exponential']
+ax1.legend([handles[labels.index(label)] for label in order], order)
+
 ax1.yaxis.set_major_formatter(
     FuncFormatter(lambda x, pos: f"{x/1000:.0f}")
     )
 
-ax1.text(3001, 42000, rf"$m_{{J/\psi}} = {coeff[1]:.2f}({mu_error*100:.0f})$ MeV",
+ax1.text(3002, 42000, rf"$m_{{J/\psi}} = {coeff[1]:.2f}({mu_error*100:.0f})$ MeV",
          color="red")
-ax1.text(3001, 38500, 
+ax1.text(3002, 38500, 
          rf"$m_{{J/\psi}} = {coeff_signal[1]:.2f}({mu_error_signal*100:.0f})$ MeV",
          color="green")
 
 ax1.set_yticks([5000, 15000, 25000, 35000], minor=True)
 
-#ax2 formatting
-ax2.scatter(bin_centres[mask_valid], pulls_red, s=2, color='red')
-ax2.scatter(bin_centres[mask_signal_valid], pulls_green, s=2, color='green')
+# ax2 formatting
 
 ax2.set_xlabel(r"$m_{J/\psi}$ (MeV)")
 ax2.set_xticks([3000, 3050, 3100, 3150])
@@ -205,9 +266,26 @@ ax2.set_yticks([-20, 0, 20])
 ax2.set_yticks([-30, -10, 10, 30], minor=True)
 
 # Overall formatting
+
+# Signal shaded region
+ax1.axvspan(3070, 3122, color="gray", alpha=0.15, zorder=1)
+ax2.axvspan(3070, 3122, color="gray", alpha=0.15, zorder=1)
+
+# Sideband shaded regions
+ax1.axvspan(2997, 3050, color="gray", alpha=0.15, zorder=1)
+ax2.axvspan(2997, 3050, color="gray", alpha=0.15, zorder=1)
+
+ax1.axvspan(3140, 3196, color="gray", alpha=0.15, zorder=1)
+ax2.axvspan(3140, 3196, color="gray", alpha=0.15, zorder=1)
+
+# 3 sigma pull region
+ax2.axhline(0, color='gray', ls='--', zorder=1)
+ax2.axhspan(-3, 3, color="darkgray", alpha=0.15, zorder=1)
+ax2.text(3002, 4, r"$\pm 3 \sigma$", color="darkgray")
+
 fig.align_ylabels([ax1, ax2])
 
-plt.xlim(2999.5, 3195)
+plt.xlim(2996.5, 3198)
 
 fig.suptitle(r"$J/\psi$ inv. mass distribution")
 fig.subplots_adjust(top=0.92, hspace=0.05)
