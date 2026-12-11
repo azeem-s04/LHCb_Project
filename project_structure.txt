@@ -6,7 +6,7 @@ LHCb_Project/
 	  └── jpsi_mass.png
 	  └── Jpsi_mass_with_residuals.svg
 	  └── quadratic_exp_sidebands.svg
-	  └── Jpsi_mass_plt.svg
+	  └── Jpsi_mass_Gauss.svg
      └── correlations
 	  └── J_psi_branch_correlations.svg
 	  └── B_branch_correlations.svg
