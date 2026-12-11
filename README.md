@@ -28,5 +28,5 @@ The aside notebook/01a\_branch\_correlations.py is a side-step to measuring Pear
 
 
 
-Analysis for the Jpsi mass distribution was mainly performed in OriginPro. However, Python methods (e.g. Gaussian fits) are introduced in notebook/02\_Jpsi\_m.py.
+Analysis for the Jpsi mass distribution was initially performed in OriginPro. However, Python methods (e.g. Gaussian fits) are introduced in notebook/02\_Jpsi\_m.py. From this point onward, analyses is done in Python so they can easily be reproduced using the code in this repository.
 
