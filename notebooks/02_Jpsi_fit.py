@@ -2,8 +2,12 @@
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, FormatStrFormatter
 from scipy.optimize import curve_fit
+from scipy.special import erf
+
+import modules.statistics as statistics
+import modules.plots as plots
 
 import sys
 from pathlib import Path
@@ -52,7 +56,6 @@ plt.xlim(2995, 3200)
 plt.show()
 
 #%% Gaussian fit for full region
-import modules.statistics as statistics
 
 mask_valid = counts > 0 # excludes bins with zero counts from error weighting
 
@@ -296,3 +299,185 @@ plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "Jpsi_mass_Gauss.svg",
 
 #plt.tight_layout()
 plt.show()
+
+#%% Crystal Ball function
+# masks: mask_signal and mask_signal_valid- fitting to signal only
+
+# Initial guess for *p:
+H_init = np.sum(counts[mask_signal_valid])
+CB_init = [H_init, 1, 3, 3100, 10] # [H, alpha, n, mu, sigma]
+
+# Constrain parameter bounds
+CB_constrain = ([0, 0.01, 1.01, 0, 0], # key: alpha > 0.01, n > 1.01
+                [np.inf, np.inf, np.inf, np.inf, np.inf, np.inf])
+
+#coeff, var_matrix = curve_fit(statistics.gauss, xdata=bin_centres,
+#                              ydata=counts, p0=fit_init)
+
+CB_coeff, CB_var_matrix = curve_fit(statistics.CrystalBall,
+                                    xdata=bin_centres[mask_signal_valid],
+                                    ydata=counts[mask_signal_valid],
+                                    p0=CB_init,
+                                    sigma = np.sqrt(counts[mask_signal_valid]),
+                                    absolute_sigma=True)
+
+CB_errors = np.sqrt(np.diag(CB_var_matrix)) # mu and sigma errors
+CB_mu_error = CB_errors[3]
+CB_sigma_error = CB_errors[4]
+
+#%% Plot CB + Gaussian fits
+
+CB_signal_fit_extrapolate = statistics.CrystalBall(bin_centres, *CB_coeff) # extrapolating
+
+plt.figure(figsize=(10, 6))
+
+# Shaded signal region
+plt.axvspan(3070, 3122, color="gray", alpha=0.15)
+
+plt.errorbar(x=bin_centres, y=counts,
+             yerr=np.sqrt(counts), xerr=1.25/2,
+             fmt="o", markersize=2, capsize=2, color="black", label="data")
+
+plt.plot(bin_centres, CB_signal_fit_extrapolate,
+         color="royalblue", label="signal CB", lw=2)
+
+plt.plot(bin_centres, signal_fit_extrapolate, color="green",
+         label="signal Gauss", lw=2) # signal peak extrapolated over full range
+
+plt.xlabel(r"$m_{J/\psi}$ [MeV/$c^2$]")
+plt.ylabel("Candidates per bin")
+plt.title(r"$J/\psi$ inv. mass distribution")
+plt.legend()
+
+plt.text(2998, 42000, 
+         rf"$m_{{J/\psi}} = {coeff_signal[1]:.2f}({mu_error_signal*100:.0f})$ MeV",
+         color="green")
+
+plt.text(2998, 38500, rf"$m_{{J/\psi}} = {CB_coeff[3]:.2f}({CB_mu_error*100:.0f})$ MeV",
+         color="royalblue")
+
+plt.xlim(2995, 3200)
+
+#plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "Jpsi_mass_plt.svg",
+#            format="svg", bbox_inches="tight") # save figure
+
+plt.show()
+
+#%% Composite plot also adding pulls- Gaussian, CrystalBall fits
+
+# Set up a subplot with 2 rows, 1 column:
+fig, (ax1, ax2) = plt.subplots(
+    2, 1, figsize=(10,7), sharex=True,
+    gridspec_kw={'height_ratios':[0.7, 0.3]}
+    )
+
+# ax1 plotting
+# Gaussian and CrystalBall fits
+ax1.errorbar(x=bin_centres, y=counts,
+             yerr=np.sqrt(counts), xerr=1.25/2,
+             fmt="o", markersize=2, capsize=2, color="black", label="data",
+             zorder=4)
+
+ax1.plot(bin_centres, signal_fit_extrapolate, color="green",
+         label="signal Gauss", zorder=3, lw=2)
+
+ax1.plot(bin_centres, CB_signal_fit_extrapolate, color="royalblue",
+         label="signal CB", zorder=3, lw=2)
+
+
+# Pull plot
+
+y_fit_at_bins_green = statistics.gauss(bin_centres, *coeff_signal)
+pulls_green = ((counts[mask_valid] - y_fit_at_bins_green[mask_valid])
+               / np.sqrt(counts[mask_valid]))
+
+y_fit_at_bins_blue = statistics.CrystalBall(bin_centres, *CB_coeff)
+pulls_blue = ((counts[mask_valid] - y_fit_at_bins_blue[mask_valid])
+               / np.sqrt(counts[mask_valid]))
+
+# ax2 plotting
+ax2.scatter(bin_centres[mask_valid], pulls_green, s=2, color='green',
+            zorder=5)
+
+ax2.scatter(bin_centres[mask_valid], pulls_blue, s=2, color='royalblue',
+            zorder=5)
+
+# ax1 formatting
+ax1.set_ylabel(r"Candidates per bin ($\times 10^3$)")
+ax1.set_ylim(-1000, 45000)
+
+handles, labels = ax1.get_legend_handles_labels()
+order = ['data', 'signal Gauss', 'signal CB']
+ax1.legend([handles[labels.index(label)] for label in order], order)
+
+ax1.yaxis.set_major_formatter(
+    FuncFormatter(lambda x, pos: f"{x/1000:.0f}")
+    )
+
+ax1.text(3002, 42000, 
+         rf"$m_{{J/\psi}} = {coeff_signal[1]:.2f}({mu_error_signal*100:.0f})$ MeV",
+         color="green")
+ax1.text(3002, 38500,
+         rf"$m_{{J/\psi}} = {CB_coeff[3]:.2f}({CB_mu_error*100:.0f})$ MeV",
+         color="royalblue")
+
+ax1.set_yticks([5000, 15000, 25000, 35000], minor=True)
+
+# ax2 formatting
+
+ax2.set_xlabel(r"$m_{J/\psi}$ (MeV)")
+ax2.set_xticks([3000, 3050, 3100, 3150])
+ax2.set_xticks([3025, 3075, 3125, 3175], minor=True)
+
+ax2.set_ylabel(r"Pull ($\sigma$)")
+ax2.set_yticks([-20, 0, 20])
+ax2.set_yticks([-30, -10, 10, 30], minor=True)
+
+# Overall formatting
+
+# Signal shaded region
+ax1.axvspan(3070, 3122, color="gray", alpha=0.15, zorder=1)
+ax2.axvspan(3070, 3122, color="gray", alpha=0.15, zorder=1)
+
+# 3 sigma pull region
+ax2.axhline(0, color='gray', ls='--', zorder=1)
+ax2.axhspan(-3, 3, color="darkgray", alpha=0.15, zorder=1)
+ax2.text(3002, 4, r"$\pm 3 \sigma$", color="darkgray")
+
+fig.align_ylabels([ax1, ax2])
+
+plt.xlim(2996.5, 3198)
+
+fig.suptitle(r"$J/\psi$ inv. mass distribution")
+fig.subplots_adjust(top=0.92, hspace=0.05)
+
+# Save figure
+plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "Jpsi_mass_CrystalBall.svg",
+            format="svg", bbox_inches="tight") # save figure
+
+#plt.tight_layout()
+plt.show()
+
+#%% Return CrystalBall fitted parameters
+print("CB coefficients:", CB_coeff)
+print("CB uncertainties:", CB_errors)
+
+#%% Plot
+
+save_plot = PROJECT_ROOT / "figures" / "measurement_comparisons" / "Gauss_CB.svg"
+
+plot_path = PROJECT_ROOT / "figures"
+plots.measurement_comparison(
+    data=[coeff[1], coeff_signal[1], CB_coeff[3]],
+    data_errors=[mu_error, mu_error_signal, CB_mu_error],
+    labels=['full Gauss', 'signal Gauss', 'signal CB'],
+    expected=3096.900,
+    expected_error=0.006,
+    expected_label='PDG 2026',
+    x_label=r'$m_{J/\psi}$ (MeV)',
+    y_label='',
+    values=True,
+    major_ticks = np.arange(3096.7, 3097.3, 0.2),
+    minor_ticks = 1,
+    save_plot = save_plot
+)
