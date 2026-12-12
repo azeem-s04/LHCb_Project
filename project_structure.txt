@@ -9,6 +9,7 @@ LHCb_Project/
 	  └── Jpsi_mass_Gauss.svg
 	  └── Jpsi_mass_CrystalBall.svg
      └── measurement_comparisons/
+	  └── Gauss_CB.svg
      └── correlations/
 	  └── J_psi_branch_correlations.svg
 	  └── B_branch_correlations.svg
