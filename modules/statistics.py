@@ -2,15 +2,24 @@
 import numpy as np
 from scipy.special import erf
 
+#%% General functions
+
+def exponential(x, x0, *p):
+    a0, A_B, R0 = p
+    return a0 + A_B*np.exp(R0 * (x - x0))
+
+def linear(x, x0, *p):
+    a0, a1 = p
+    return a0 + a1*(x - x0)
+
+def quadratic(x, x0, *p):
+    a0, a1, a2 = p
+    return a0 + a1*(x - x0) + a2*((x - x0)**2)
+
 #%% Gaussian function
 def gauss(x, *p):
     A, mu, sigma = p
     return A*np.exp(-((x-mu)**2) / (2*(sigma**2)))
-
-#%% Exponential function
-def exponential(x, x0, *p):
-    y0, A, R0 = p
-    return y0 + A*np.exp(R0 * (x - x0))
 
 #%% Crystal Ball function
 def CrystalBall(x, *p):
@@ -28,3 +37,56 @@ def CrystalBall(x, *p):
     
     # np.where(condition, [x, y, ]): return x if condition True, y if False
     return H * N * np.where(t > - np.abs(alpha), gaussian, tail)
+
+#%% S+B models
+
+def gauss_linear(x, x0, *p):
+    A, mu, sigma, a0, a1 = p
+    
+    signal = gauss(x, A, mu, sigma)
+    background = linear(x, x0, a0, a1)
+    
+    return signal + background
+
+#def GL(x, *p):
+#    return gauss_linear(x, x0, *p) # ignore error- x0 defined in main file
+
+def gauss_quadratic(x, x0, *p):
+    A, mu, sigma, a0, a1, a2 = p
+    
+    signal = gauss(x, A, mu, sigma)
+    background = quadratic(x, x0, a0, a1, a2)
+    
+    return signal + background
+
+def gauss_exponential(x, x0, *p):
+    A, mu, sigma, a0, A_B, R0 = p
+    
+    signal = gauss(x, A, mu, sigma)
+    background = exponential(x, x0, a0, A_B, R0)
+    
+    return signal + background
+
+def crystal_linear(x, x0, *p):
+    H, alpha, n, mu, sigma, a0, a1 = p
+    
+    signal = CrystalBall(x, H, alpha, n, mu, sigma)
+    background = linear(x, x0, a0, a1)
+    
+    return signal + background
+
+def crystal_quadratic(x, x0, *p):
+    H, alpha, n, mu, sigma, a0, a1, a2 = p
+    
+    signal = CrystalBall(x, H, alpha, n, mu, sigma)
+    background = quadratic(x, x0, a0, a1, a2)
+    
+    return signal + background
+
+def crystal_exponential(x, x0, *p):
+    H, alpha, n, mu, sigma, a0, A_B, R0 = p
+    
+    signal = CrystalBall(x, H, alpha, n, mu, sigma)
+    background = exponential(x, x0, a0, A_B, R0)
+    
+    return signal + background
