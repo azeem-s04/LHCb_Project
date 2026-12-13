@@ -28,5 +28,5 @@ The aside notebook/01a\_branch\_correlations.py is a side-step to measuring Pear
 
 
 
-Analysis for the Jpsi mass distribution was initially performed in OriginPro. However, Python methods (e.g. Gaussian fits) are introduced in notebook/02\_Jpsi\_m.py. From this point onward, analyses is done in Python so they can easily be reproduced using the code in this repository.
+Analysis for the Jpsi mass distribution was initially performed in OriginPro. However, Python methods (e.g. Gaussian fits) are introduced in notebook/02\_Jpsi\_m.py. From this point onward, analyses is done in Python so they can easily be reproduced using the code in this repository. Gaussian and Crystal Ball functions have been defined and fitted to the data using scipy.curve\_fit. These functions have been investigated both in isolation and in combination with background models (linear, quadratic, exponential) to offer S+B models. These results are shown in figures/Jpsi\_inv\_mass/S+B\_fits.svg. This analysis is performed in notebooks/02\_Jpsi\_fit.py.
 

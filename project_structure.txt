@@ -8,6 +8,7 @@ LHCb_Project/
 	  └── quadratic_exp_sidebands.svg
 	  └── Jpsi_mass_Gauss.svg
 	  └── Jpsi_mass_CrystalBall.svg
+	  └── S+B_fits.svg
      └── measurement_comparisons/
 	  └── Gauss_CB.svg
      └── correlations/
