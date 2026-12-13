@@ -6,9 +6,6 @@ from matplotlib.ticker import FuncFormatter, FormatStrFormatter
 from scipy.optimize import curve_fit
 from scipy.special import erf
 
-import modules.statistics as statistics
-import modules.plots as plots
-
 import sys
 from pathlib import Path
 
@@ -17,6 +14,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent # locate project root dir
 sys.path.insert(0, str(PROJECT_ROOT))
 DATA_DIR = PROJECT_ROOT / "data" # locate data folder
 FIGURE_DIR = PROJECT_ROOT / "figures" / "Jpsi_inv_mass" # locate figures folder
+
+import modules.statistics as statistics
+import modules.plots as plots
 
 #%% Load unbinned mass data
 
@@ -294,8 +294,8 @@ fig.suptitle(r"$J/\psi$ inv. mass distribution")
 fig.subplots_adjust(top=0.92, hspace=0.05)
 
 # Save figure
-plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "Jpsi_mass_Gauss.svg",
-            format="svg", bbox_inches="tight") # save figure
+#plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "Jpsi_mass_Gauss.svg",
+#            format="svg", bbox_inches="tight") # save figure
 
 #plt.tight_layout()
 plt.show()
@@ -452,8 +452,8 @@ fig.suptitle(r"$J/\psi$ inv. mass distribution")
 fig.subplots_adjust(top=0.92, hspace=0.05)
 
 # Save figure
-plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "Jpsi_mass_CrystalBall.svg",
-            format="svg", bbox_inches="tight") # save figure
+#plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "Jpsi_mass_CrystalBall.svg",
+#            format="svg", bbox_inches="tight") # save figure
 
 #plt.tight_layout()
 plt.show()
@@ -478,7 +478,7 @@ plots.measurement_comparison(
     values=True,
     major_ticks = np.arange(3096.7, 3097.3, 0.2),
     minor_ticks = 1,
-    save_plot = save_plot,
+    save_plot = None,
     label_position=0.98
 )
 
@@ -1062,7 +1062,7 @@ for ax in [ax1, ax2, ax3]:
     ax.tick_params(labelbottom=False)
 
 fig.supxlabel(r"$m_{J/\psi}$ (MeV)")
-ax4.set_ylabel("Candidates per bin")
+ax4.set_ylabel(r"Candidates per bin ($\times 10^3$)")
 
 # ax_pull (pulls)
 
@@ -1099,8 +1099,8 @@ ax_pull.legend(loc="upper left", ncol=2, fontsize=12, frameon=True)
 ax5.yaxis.set_label_coords(-0.12, 0.5)
 ax_pull.yaxis.set_label_coords(-0.032, 0.5)
 
-plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "S+B_fits.svg",
-            format="svg", bbox_inches="tight") # save figure
+#plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "S+B_fits.svg",
+#            format="svg", bbox_inches="tight") # save figure
 
 plt.show()
 
@@ -1125,7 +1125,7 @@ plots.measurement_comparison(
     values=False,
     major_ticks = [3096.75, 3096.9, 3097.15],
     minor_ticks = 1,
-    save_plot = save_plot,
+    save_plot = None,
     label_position=0.98
 )
 
@@ -1150,6 +1150,6 @@ plots.measurement_comparison(
     values=True,
     major_ticks = [13.5, 14.0, 14.5],
     minor_ticks = 1,
-    save_plot = save_plot,
+    save_plot = None,
     label_position=0.98
 )
