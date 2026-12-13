@@ -462,11 +462,10 @@ plt.show()
 print("CB coefficients:", CB_coeff)
 print("CB uncertainties:", CB_errors)
 
-#%% Plot
+#%% Measurement comparison
 
 save_plot = PROJECT_ROOT / "figures" / "measurement_comparisons" / "Gauss_CB.svg"
 
-plot_path = PROJECT_ROOT / "figures"
 plots.measurement_comparison(
     data=[coeff[1], coeff_signal[1], CB_coeff[3]],
     data_errors=[mu_error, mu_error_signal, CB_mu_error],
@@ -1104,3 +1103,28 @@ plt.savefig(PROJECT_ROOT / "figures" / "Jpsi_inv_mass" / "S+B_fits.svg",
             format="svg", bbox_inches="tight") # save figure
 
 plt.show()
+
+#%% S+B mass comparison
+
+save_plot = PROJECT_ROOT / "figures" / "measurement_comparisons" / "S+B_mass.svg"
+
+mu_values_SB = [mu_GL, mu_GQ, mu_GE, mu_CBL, mu_CBQ, mu_CBE]
+
+mu_errors_SB = [mu_error_GL, mu_error_GQ, mu_error_GE, mu_error_CBL,
+                mu_error_CBQ, mu_error_CBE]
+
+plots.measurement_comparison(
+    data=mu_values_SB,
+    data_errors=mu_errors_SB,
+    labels=['G+L', 'G+Q', 'G+E', 'CB+L', 'CB+Q', 'CB+E'],
+    expected=3096.900,
+    expected_error=0.006,
+    expected_label='PDG 2026',
+    x_label=r'$m_{J/\psi}$ (MeV)',
+    y_label='',
+    values=False,
+    major_ticks = [3096.75, 3096.9, 3097.15],
+    minor_ticks = 1,
+    save_plot = save_plot,
+    label_position=0.98
+)

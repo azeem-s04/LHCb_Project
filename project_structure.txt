@@ -11,6 +11,7 @@ LHCb_Project/
 	  └── S+B_fits.svg
      └── measurement_comparisons/
 	  └── Gauss_CB.svg
+	  └── S+B_mass.svg
      └── correlations/
 	  └── J_psi_branch_correlations.svg
 	  └── B_branch_correlations.svg

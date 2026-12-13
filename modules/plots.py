@@ -37,6 +37,7 @@ def measurement_comparison(data, data_errors, labels, expected, expected_error,
     
     if major_ticks is not None: # places user-defined major ticks
         ax.xaxis.set_major_locator(FixedLocator(major_ticks))
+        ax.set_xlim(min(major_ticks) - 0.05, max(major_ticks) + 0.05)
         
     if minor_ticks is not None: # places X-many minor ticks between major ticks
         ax.xaxis.set_minor_locator(AutoMinorLocator(minor_ticks + 1))
