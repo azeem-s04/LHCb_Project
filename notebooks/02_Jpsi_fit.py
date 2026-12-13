@@ -1128,3 +1128,28 @@ plots.measurement_comparison(
     save_plot = save_plot,
     label_position=0.98
 )
+
+#%% S+B width comparison
+
+save_plot = PROJECT_ROOT / "figures" / "measurement_comparisons" / "S+B_width.svg"
+
+sigma_values_SB = [sigma_GL, sigma_GQ, sigma_GE, sigma_CBL, sigma_CBQ, sigma_CBE]
+
+sigma_errors_SB = [sigma_error_GL, sigma_error_GQ, sigma_error_GE, sigma_error_CBL,
+                sigma_error_CBQ, sigma_error_CBE]
+
+plots.measurement_comparison(
+    data=sigma_values_SB,
+    data_errors=sigma_errors_SB,
+    labels=['G+L', 'G+Q', 'G+E', 'CB+L', 'CB+Q', 'CB+E'],
+    expected=None,
+    expected_error=None,
+    expected_label=None,
+    x_label=r'$\Delta m_{J/\psi}$ (MeV)',
+    y_label='',
+    values=True,
+    major_ticks = [13.5, 14.0, 14.5],
+    minor_ticks = 1,
+    save_plot = save_plot,
+    label_position=0.98
+)

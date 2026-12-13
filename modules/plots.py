@@ -18,14 +18,17 @@ def measurement_comparison(data, data_errors, labels, expected, expected_error,
     ax.errorbar(data, y_positions, xerr=data_errors, fmt='o', capsize=4,
                 markersize=6, color='black')
     
-    # Expected value
-    ax.axvline(expected, color='red', ls='--', label=expected_label)
+    if expected is not None:
+        # Expected value
+        ax.axvline(expected, color='red', ls='--', label=expected_label)
     
-    ax.text(expected, label_position, expected_label, rotation=-90, color='red',
-            ha='left', va='top', transform=ax.get_xaxis_transform())
+    if expected_label is not None:
+        ax.text(expected, label_position, expected_label, rotation=-90, color='red',
+                ha='left', va='top', transform=ax.get_xaxis_transform())
     
-    ax.axvspan(expected - expected_error, expected + expected_error,
-             color='gray', alpha=0.15)
+    if expected_error is not None:
+        ax.axvspan(expected - expected_error, expected + expected_error,
+                 color='gray', alpha=0.15)
     
     # Axis formatting
     ax.set_yticks(y_positions)
